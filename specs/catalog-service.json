@@ -62,6 +62,14 @@
           }
         }
       }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "description": "Token de acceso de Keycloak (realm tiendajd).",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
     }
   }
 }
