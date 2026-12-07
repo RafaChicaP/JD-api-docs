@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Tienda JD · API</title>
+  <link rel="icon" href="vendor/favicon-32x32.png">
+  <link rel="stylesheet" href="vendor/swagger-ui.css">
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; }
+    .jd-banner { background: #242C3B; color: #fff; padding: 14px 24px; }
+    .jd-banner strong { background: linear-gradient(90deg, #34C8E8, #4E4AF2); -webkit-background-clip: text; color: transparent; }
+    .jd-banner p { margin: 4px 0 0; opacity: .85; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="jd-banner">
+    <strong>Tienda JD · API v1</strong>
+    <p>Contratos OpenAPI de cada microservicio, generados en CI desde el código. Elige el servicio arriba a la derecha.
+       Para probar las llamadas, levanta el back con <code>docker compose up</code> (gateway en http://localhost:8080).</p>
+  </div>
+  <div id="swagger-ui"></div>
+  <script src="vendor/swagger-ui-bundle.js"></script>
+  <script src="vendor/swagger-ui-standalone-preset.js"></script>
+  <script>
+    window.ui = SwaggerUIBundle({
+      urls: [{"url":"specs/catalog-service.json","name":"catalog-service"},{"url":"specs/order-service.json","name":"order-service"},{"url":"specs/payment-service.json","name":"payment-service"},{"url":"specs/promotion-service.json","name":"promotion-service"},{"url":"specs/storefront-bff.json","name":"storefront-bff"}],
+      "urls.primaryName": "storefront-bff",
+      dom_id: '#swagger-ui',
+      deepLinking: true,
+      presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+      layout: 'StandaloneLayout',
+      // No hay back público detrás de esta página: se documenta, no se ejecuta.
+      supportedSubmitMethods: [],
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "payment-service",
+    "description": "Pagos de Tienda JD con PSE y tarjeta (token), webhooks firmados de la pasarela.",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Gateway local (docker compose up)"
+    }
+  ],
+  "paths": {
+    "/api/v1/webhooks/payments/{provider}": {
+      "post": {
+        "tags": [
+          "payment-controller"
+        ],
+        "summary": "Webhook firmado de la pasarela (X-Signature: sha256=<HMAC del cuerpo>)",
+        "operationId": "webhook",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "[a-z0-9-]{1,30}"
+            }
+          },
+          {
+            "name": "X-Signature",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payments": {
+      "post": {
+        "tags": [
+          "payment-controller"
+        ],
+        "summary": "Inicia el pago del pedido con PSE o con el token de la tarjeta",
+        "operationId": "pay",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Misma llave en un reintento = mismo pago",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payments/pse/banks": {
+      "get": {
+        "tags": [
+          "payment-controller"
+        ],
+        "summary": "Bancos disponibles para PSE",
+        "operationId": "banks",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PseBank"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CardRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "installments": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 36,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "PaymentRequest": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "PSE",
+              "CARD"
+            ]
+          },
+          "pse": {
+            "$ref": "#/components/schemas/PseRequest"
+          },
+          "card": {
+            "$ref": "#/components/schemas/CardRequest"
+          }
+        },
+        "required": [
+          "method",
+          "orderId"
+        ]
+      },
+      "PseRequest": {
+        "type": "object",
+        "properties": {
+          "bankCode": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\d{4}"
+          },
+          "personType": {
+            "type": "string",
+            "pattern": "NATURAL|JURIDICA"
+          },
+          "docType": {
+            "type": "string",
+            "pattern": "CC|CE|NIT|PP"
+          },
+          "docNumber": {
+            "type": "string",
+            "pattern": "\\d{5,15}"
+          }
+        },
+        "required": [
+          "bankCode",
+          "docNumber",
+          "docType",
+          "personType"
+        ]
+      },
+      "PaymentResponse": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "redirectUrl": {
+            "type": "string"
+          },
+          "declineReason": {
+            "type": "string"
+          }
+        }
+      },
+      "PseBank": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

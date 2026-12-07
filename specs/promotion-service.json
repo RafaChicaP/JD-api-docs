@@ -1,0 +1,83 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "promotion-service",
+    "description": "Precios vigentes, promociones, ofertas relámpago y cupones de Tienda JD.",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Gateway local (docker compose up)"
+    }
+  ],
+  "paths": {
+    "/api/v1/cart/coupon": {
+      "post": {
+        "tags": [
+          "promotion-controller"
+        ],
+        "summary": "Cotiza un cupón sobre el subtotal (pesos)",
+        "operationId": "quote",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouponQuote"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "QuoteRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 0
+          },
+          "subtotal": {
+            "type": "integer",
+            "format": "int64",
+            "maximum": 100000000000,
+            "minimum": 0
+          }
+        },
+        "required": [
+          "code",
+          "subtotal"
+        ]
+      },
+      "CouponQuote": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "discount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      }
+    }
+  }
+}
