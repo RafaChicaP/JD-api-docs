@@ -70,6 +70,33 @@
             "bearer": []
           }
         ]
+      },
+      "delete": {
+        "tags": [
+          "me-privacy-controller"
+        ],
+        "summary": "Eliminar mi cuenta (escribe ELIMINAR para confirmar). Los pedidos se conservan sin mis datos de cuenta",
+        "operationId": "delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/v1/me/addresses/{id}": {
@@ -123,7 +150,7 @@
           "me-address-controller"
         ],
         "summary": "Borrar una dirección (si era la predeterminada, pasa a serlo la más reciente)",
-        "operationId": "delete",
+        "operationId": "delete_1",
         "parameters": [
           {
             "name": "id",
@@ -138,6 +165,66 @@
         "responses": {
           "204": {
             "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/consents": {
+      "get": {
+        "tags": [
+          "me-privacy-controller"
+        ],
+        "summary": "Mis autorizaciones vigentes y si debo aceptar los documentos (faltan o cambiaron)",
+        "operationId": "consents",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "me-privacy-controller"
+        ],
+        "summary": "Dar las autorizaciones: términos y tratamiento de datos (obligatorias) y ofertas (opcional)",
+        "operationId": "grant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentsDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -224,6 +311,32 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/LoyaltyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/data-export": {
+      "get": {
+        "tags": [
+          "me-privacy-controller"
+        ],
+        "summary": "Descargar mis datos personales (JSON): perfil, direcciones, puntos, autorizaciones y pedidos",
+        "operationId": "export",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportDto"
                 }
               }
             }
@@ -384,6 +497,62 @@
           }
         }
       },
+      "GrantDto": {
+        "type": "object",
+        "properties": {
+          "terms": {
+            "type": "boolean"
+          },
+          "dataProcessing": {
+            "type": "boolean"
+          },
+          "marketing": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dataProcessing",
+          "marketing",
+          "terms"
+        ]
+      },
+      "ConsentDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "granted": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": "string"
+          }
+        }
+      },
+      "ConsentsDto": {
+        "type": "object",
+        "properties": {
+          "termsVersion": {
+            "type": "string"
+          },
+          "privacyVersion": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/ConsentDto"
+          },
+          "dataProcessing": {
+            "$ref": "#/components/schemas/ConsentDto"
+          },
+          "marketing": {
+            "$ref": "#/components/schemas/ConsentDto"
+          }
+        }
+      },
       "LoyaltyDto": {
         "type": "object",
         "properties": {
@@ -425,6 +594,86 @@
             "format": "date-time"
           }
         }
+      },
+      "ExportDto": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          },
+          "loyalty": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "consents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderRecord"
+            }
+          }
+        }
+      },
+      "OrderRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "refunded": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "firstItem": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        }
+      },
+      "DeleteDto": {
+        "type": "object",
+        "properties": {
+          "confirmation": {
+            "type": "string",
+            "pattern": "ELIMINAR"
+          }
+        },
+        "required": [
+          "confirmation"
+        ]
       }
     }
   }
