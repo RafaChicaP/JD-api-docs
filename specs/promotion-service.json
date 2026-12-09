@@ -17,8 +17,8 @@
         "tags": [
           "promotion-controller"
         ],
-        "summary": "Cotiza un cupón sobre el subtotal (pesos)",
-        "operationId": "quote",
+        "summary": "Cotiza un cupón sobre el subtotal (pesos); con sesión, también revisa el límite de usos del cliente",
+        "operationId": "quote_1",
         "requestBody": {
           "content": {
             "application/json": {
@@ -46,6 +46,18 @@
   },
   "components": {
     "schemas": {
+      "CouponQuote": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "discount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "QuoteRequest": {
         "type": "object",
         "properties": {
@@ -65,18 +77,6 @@
           "code",
           "subtotal"
         ]
-      },
-      "CouponQuote": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "discount": {
-            "type": "integer",
-            "format": "int64"
-          }
-        }
       }
     }
   }
